@@ -22,7 +22,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: cliproxyapi
-          image: eceasy/cli-proxy-api:v8.1.7@sha256:fd49f56bfcfbfc424709e501f4f8c9ff6e28ff8d8d039eb75d28850201511879
+          image: eceasy/cli-proxy-api:v8.1.14@sha256:45f5b4c230f05634ff96f6cf59dfd30b12a4d01254256339dbafeb64a35ae453
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

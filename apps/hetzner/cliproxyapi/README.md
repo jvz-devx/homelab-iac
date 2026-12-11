@@ -54,6 +54,24 @@ curl -X POST -H 'Content-Type: application/json' \
   http://cliproxyapi:8317/v0/management/oauth-callback
 ```
 
+## Model catalog
+
+The proxy only routes models in its catalog. Normally that is the official
+router-for-me/models catalog, refreshed every 3 hours. When OpenAI ships a
+Codex model before that catalog lists it, the proxy answers "unknown provider
+for model".
+
+`models-catalog.json` is a copy of the official catalog with the missing
+models added (gpt-6.3-astra, cloned from gpt-6.2-astra in the codex sections).
+The kustomization publishes it as the `cliproxyapi-models` ConfigMap, and
+`models.catalog` in `config.yaml` points at it. A custom source never falls
+back to the official one, so while this override is in place the proxy gets
+no upstream catalog updates.
+
+Once the official catalog lists the model, remove the override: delete
+`models-catalog.json`, the `configMapGenerator`, the `models` volume and
+mount, and the `models:` block in `config.yaml`.
+
 ## Upgrades
 
 A weekly scheduled agent in T3 Code on workstation-01 (Monday 06:00) runs

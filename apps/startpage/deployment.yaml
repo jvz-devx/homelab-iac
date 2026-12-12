@@ -22,7 +22,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: startpage
-          image: ghcr.io/jvz-devx/startpage:main@sha256:14aef9268689e9358ab42489a0c275d08c7505d3b2d2891a421f1ea5488f3917 # {"$imagepolicy": "flux-system:startpage"}
+          image: ghcr.io/jvz-devx/startpage:main@sha256:5bde8fd749a08cc015e527ffe7e8be4d7323c986d38ee337fda38158363da800 # {"$imagepolicy": "flux-system:startpage"}
           imagePullPolicy: IfNotPresent
           envFrom:
             - secretRef:

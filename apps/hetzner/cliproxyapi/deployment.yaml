@@ -34,9 +34,6 @@ spec:
               readOnly: true
             - name: auth
               mountPath: /root/.cli-proxy-api
-            - name: models
-              mountPath: /CLIProxyAPI/catalog
-              readOnly: true
           securityContext:
             allowPrivilegeEscalation: false
           readinessProbe:
@@ -65,6 +62,3 @@ spec:
         - name: auth
           persistentVolumeClaim:
             claimName: cliproxyapi-auth
-        - name: models
-          configMap:
-            name: cliproxyapi-models

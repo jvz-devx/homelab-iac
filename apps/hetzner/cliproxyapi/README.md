@@ -54,6 +54,24 @@ curl -X POST -H 'Content-Type: application/json' \
   http://cliproxyapi:8317/v0/management/oauth-callback
 ```
 
+## Quota probe
+
+When OpenAI answers 429, the proxy parks the account until the `resets_at` in
+that answer and doesn't check again. OpenAI sometimes resets a limit earlier,
+and then the account sits idle while it could work.
+
+The `cliproxyapi-quota-probe` CronJob runs every 30 minutes. For each Codex
+account in cooldown it asks OpenAI for the live usage (`wham/usage` through
+the management `api-call`, which costs no quota). If the limit is gone, it
+disables and re-enables the account, which clears the cooldown. Accounts that
+are disabled on purpose are left alone. The script is `quota-probe.py`; its
+management key is in `quota-probe-secret.yaml`.
+
+```bash
+kubectl -n cliproxyapi logs job/<latest job>      # what the last run did
+kubectl -n cliproxyapi create job --from=cronjob/cliproxyapi-quota-probe probe-now
+```
+
 ## Model catalog
 
 The proxy only routes models in its catalog. Normally that is the official

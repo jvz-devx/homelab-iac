@@ -7,3 +7,10 @@ resources:
   - pvc.yaml
   - deployment.yaml
   - service.yaml
+  - quota-probe-secret.yaml
+  - quota-probe-cronjob.yaml
+configMapGenerator:
+  - name: cliproxyapi-quota-probe
+    namespace: cliproxyapi
+    files:
+      - quota-probe.py

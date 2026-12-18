@@ -1,0 +1,57 @@
+---
+# Clears stale usage-limit cooldowns. The proxy parks an account until the
+# resets_at in OpenAI's 429 answer and never looks again, but OpenAI sometimes
+# resets earlier. Every 30 minutes this checks the live usage of each parked
+# account and re-enables the ones that can work again. See README.md.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cliproxyapi-quota-probe
+  namespace: cliproxyapi
+spec:
+  schedule: "*/30 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 300
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          containers:
+            - name: probe
+              image: python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e
+              imagePullPolicy: IfNotPresent
+              command: ["python3", "-I", "/probe/quota-probe.py"]
+              env:
+                - name: CLIPROXYAPI_URL
+                  value: http://cliproxyapi.cliproxyapi.svc:8317
+                - name: CLIPROXYAPI_MANAGEMENT_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: cliproxyapi-quota-probe
+                      key: management-key
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                runAsUser: 65534
+              volumeMounts:
+                - name: script
+                  mountPath: /probe
+                  readOnly: true
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 64Mi
+          volumes:
+            - name: script
+              configMap:
+                name: cliproxyapi-quota-probe

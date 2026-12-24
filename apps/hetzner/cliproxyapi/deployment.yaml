@@ -22,7 +22,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: cliproxyapi
-          image: eceasy/cli-proxy-api:v8.1.31@sha256:27cdb192e540f4886da2835cdb13c308f64e2f5b01e5b168a7c0cfbd4482c8aa
+          image: eceasy/cli-proxy-api:v8.1.36@sha256:cc04dd9b0833ab67d6648d460adf6d8d8258aba7f13f86bf28df6e20bfa81417
           imagePullPolicy: IfNotPresent
           env:
             # Make the Go GC work harder before the container limit, so bursts
@@ -53,16 +53,16 @@ spec:
               port: http
             initialDelaySeconds: 30
             periodSeconds: 30
-          # Parallel Codex sessions with long conversations push it past 1Gi.
-          # The single hetzner node has ~1.5 GB free and no swap, so keep the
-          # limit modest and let GOMEMLIMIT keep it below.
+          # Codex sessions with long conversations pushed v8.1.31 past 1.5Gi.
+          # The single hetzner node has ~2 GB available and no swap, so don't
+          # go higher; GOMEMLIMIT makes the GC work harder before the limit.
           resources:
             requests:
               cpu: 50m
               memory: 512Mi
             limits:
               cpu: "1"
-              memory: 1536Mi
+              memory: 2Gi
       volumes:
         - name: config
           secret:

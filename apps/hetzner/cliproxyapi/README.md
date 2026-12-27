@@ -31,6 +31,13 @@ panel.
   `priority` field in each credential file decides the order; higher wins.
 - `routing.session-affinity` keeps a conversation on one account so the prompt
   cache is reused. A usage limit or auth error moves it to the next account.
+- `routing.cooldown.transient-error-cooldown-seconds: 10` parks an account for
+  10 seconds after an upstream 5xx instead of the default 60. With two accounts,
+  two short OpenAI errors otherwise block the whole pool for about a minute.
+
+The config is a `subPath` mount, so a running pod never sees a new version.
+Change the `cliproxyapi/config-revision` annotation in `deployment.yaml` with
+every config change to restart the pod.
 
 ## Accounts
 

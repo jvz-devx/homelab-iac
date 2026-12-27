@@ -17,6 +17,10 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: cliproxyapi
+      annotations:
+        # config.yaml is a subPath mount, which never updates in a running pod.
+        # Change this value with every config change to restart the pod.
+        cliproxyapi/config-revision: "2026-12-27-transient-cooldown"
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false

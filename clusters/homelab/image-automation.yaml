@@ -369,3 +369,58 @@ spec:
   update:
     path: ./apps/startpage
     strategy: Setters
+---
+# Deploys every new Resonance 0.x release. The resonance repo tags one when yt-dlp updates.
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: resonance
+  namespace: flux-system
+spec:
+  image: ghcr.io/jvz-devx/resonance
+  interval: 5m0s
+  secretRef:
+    name: ghcr-auth
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: resonance
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: resonance
+  policy:
+    semver:
+      range: '>=0.6.13 <1.0.0'
+  digestReflectionPolicy: IfNotPresent
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageUpdateAutomation
+metadata:
+  name: resonance-image
+  namespace: flux-system
+spec:
+  interval: 5m0s
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  git:
+    checkout:
+      ref:
+        branch: main
+    commit:
+      author:
+        name: fluxcdbot
+        email: fluxcdbot@users.noreply.github.com
+      messageTemplate: |
+        chore(images): update Resonance image
+
+        {{ range .Changed.Changes -}}
+        - {{ .OldValue }} -> {{ .NewValue }}
+        {{ end -}}
+    push:
+      branch: main
+  update:
+    path: ./apps/resonance
+    strategy: Setters

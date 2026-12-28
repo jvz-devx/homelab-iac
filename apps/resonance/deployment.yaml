@@ -38,7 +38,7 @@ spec:
             - until nc -z pot-server 4416; do sleep 2; done
       containers:
         - name: bot
-          image: ghcr.io/jvz-devx/resonance:0.6.11@sha256:0c59449a7159655704d6bbca18a0657e435b28fbe8781fa1f7eb5187079f4b60
+          image: ghcr.io/jvz-devx/resonance:0.6.13@sha256:a865f83ecdc5db8e994c61d82d0fd6160ebf9f667029fccc15749ba874892ae5
           imagePullPolicy: Always
           envFrom:
             - secretRef:
